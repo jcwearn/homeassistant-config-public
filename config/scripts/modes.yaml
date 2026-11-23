@@ -93,6 +93,11 @@ enable_home_mode:
             - action: scene.turn_on
               target:
                 entity_id: scene.downstairs_relax
+            - action: switch.turn_on
+              target:
+                entity_id:
+                  - switch.living_room_smart_plug
+                  - switch.basement_smart_plug
 
     # Open blinds based on privacy mode and sun position
     - if:

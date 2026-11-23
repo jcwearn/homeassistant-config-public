@@ -90,6 +90,7 @@ homekit:
         - scene.downstairs_read
         # switch
         - switch.living_room_smart_plug
+        - switch.basement_smart_plug
         # vacuum
         # - vacuum.roomba_j7
     entity_config:

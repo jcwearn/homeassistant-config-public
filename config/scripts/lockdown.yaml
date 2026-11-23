@@ -127,7 +127,7 @@ lock_down:
           - fan.living_room_fan
           - fan.main_floor_bathroom_fan
 
-    # Turn off guest/main floor lights, guest fan and smart plug if guest
+    # Turn off guest/main floor lights, guest fan and smart plugs if guest
     # override is off
     - if:
         - condition: state
@@ -144,7 +144,9 @@ lock_down:
             entity_id: fan.guest_bedroom_bathroom_fan
         - action: switch.turn_off
           target:
-            entity_id: switch.living_room_smart_plug
+            entity_id:
+              - switch.living_room_smart_plug
+              - switch.basement_smart_plug
 
     # Turn off master bedroom light and fan only when nobody is home
     - if:
