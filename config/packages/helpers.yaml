@@ -7,6 +7,9 @@ input_boolean:
     icon: mdi:snowflake
   guest_override:
     name: Guest Override
+  kitchen_lights_manual:
+    name: Kitchen Lights Manual
+    icon: mdi:hand-back-right
   party_mode:
     name: Party Mode
     icon: mdi:party-popper

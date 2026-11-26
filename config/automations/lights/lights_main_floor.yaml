@@ -95,12 +95,11 @@
         {{ (now() - states.light.main_floor_lights.last_changed).total_seconds() >= 300 }}
   action:
     - variables:
-        # Kitchen at the Cooking/Cleaning scene (Kitchen Button) means it was
+        # Kitchen turned on by hand or via the Kitchen Button means it was
         # turned on on purpose - turn off the rest of the main floor only.
         kitchen_explicit: >-
           {{ is_state('light.kitchen', 'on') and
-             state_attr('light.kitchen', 'brightness') == 255 and
-             state_attr('light.kitchen', 'color_temp_kelvin') == 4291 }}
+             is_state('input_boolean.kitchen_lights_manual', 'on') }}
         targets: >-
           {{ ['light.living_room', 'light.stairwell', 'light.dining_room_light',
               'light.main_floor_bathroom_lights']

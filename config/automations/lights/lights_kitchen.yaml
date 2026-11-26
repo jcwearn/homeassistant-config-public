@@ -1,0 +1,28 @@
+# Track when the kitchen was turned on deliberately (Hue dimmer/app, Siri,
+# HA UI, HomeKit) rather than by an automation. Automation-driven changes
+# always carry a parent context; manual ones do not.
+- id: kitchen_lights_manual_on
+  alias: Kitchen Lights Manual - On
+  trigger:
+    - trigger: state
+      entity_id: light.kitchen
+      from: "off"
+      to: "on"
+  condition:
+    - condition: template
+      value_template: "{{ trigger.to_state.context.parent_id is none }}"
+  action:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.kitchen_lights_manual
+
+- id: kitchen_lights_manual_off
+  alias: Kitchen Lights Manual - Off
+  trigger:
+    - trigger: state
+      entity_id: light.kitchen
+      to: "off"
+  action:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.kitchen_lights_manual
