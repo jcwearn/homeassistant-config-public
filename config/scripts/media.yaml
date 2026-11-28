@@ -1,0 +1,21 @@
+soundbar_on:
+  alias: Turn On Soundbar
+  icon: mdi:soundbar
+  mode: single
+  sequence:
+    - condition: state
+      entity_id: media_player.living_room_lg_webos_tv_oled77g1pua
+      state: "on"
+
+    # Re-selecting eARC makes the TV send a CEC power-on to the soundbar.
+    # The soundbar's own Cast entity can't be used: turn_on switches it to
+    # its Wi-Fi input instead of ARC.
+    - action: webostv.select_sound_output
+      data:
+        entity_id: media_player.living_room_lg_webos_tv_oled77g1pua
+        sound_output: tv_speaker
+    - delay: "00:00:02"
+    - action: webostv.select_sound_output
+      data:
+        entity_id: media_player.living_room_lg_webos_tv_oled77g1pua
+        sound_output: external_arc
