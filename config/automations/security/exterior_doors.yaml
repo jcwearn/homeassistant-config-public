@@ -69,13 +69,14 @@
                     entity_id: media_player.living_room_homepod
                     media_content_id: media-source://media_source/local/audio/open.wav
                     media_content_type: music
-            # Greeting (disarmed, arriving from armed_away within 15 min)
+            # Greeting (disarmed, arriving from armed_away within 15 min, once per 15 min)
             - if:
                 - condition: template
                   value_template: >-
                     {{ alarm_state == 'disarmed'
                        and states('input_text.alarm_previous_state') == 'armed_away'
-                       and (now() - states.alarm_control_panel.ha_alarm.last_changed).total_seconds() < 900 }}
+                       and (now() - states.alarm_control_panel.ha_alarm.last_changed).total_seconds() < 900
+                       and (as_timestamp(now()) - as_timestamp(states('input_datetime.last_welcome_home'), 0)) > 900 }}
               then:
                 - variables:
                     persons: "{{ state_attr('zone.home', 'persons') | default([]) }}"
@@ -104,6 +105,11 @@
                         name_list: >-
                           {{ names | join(' and ') }}
                         greeting: "{{ salutation }} {{ name_list }}. Welcome home."
+                    - action: input_datetime.set_datetime
+                      target:
+                        entity_id: input_datetime.last_welcome_home
+                      data:
+                        timestamp: "{{ as_timestamp(now()) }}"
                     - delay:
                         seconds: 4
                     - action: tts.cloud_say

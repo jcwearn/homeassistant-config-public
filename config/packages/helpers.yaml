@@ -39,6 +39,10 @@ input_datetime:
     name: Guest Mode Schedule End
     has_date: true
     has_time: true
+  last_welcome_home:
+    name: Last Welcome Home
+    has_date: true
+    has_time: true
 
 input_number:
   basement_lux_threshold:
