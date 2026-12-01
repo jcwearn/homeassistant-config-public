@@ -5,6 +5,7 @@ import datetime
 import json
 import logging
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -111,8 +112,12 @@ def ha_get_logbook(client: HAClient, entity_id: str | None = None, hours: int = 
     return json.dumps(result, indent=2)
 
 
-def ha_get_error_log(client: HAClient) -> str:
-    return client.get_text("/error_log")
+def ha_get_error_log(client: HAClient, lines: int = 200) -> str:
+    # /api/error_log is gone in current Home Assistant; the core log comes from
+    # the Supervisor. Strip the terminal colour codes it includes.
+    lines = max(1, min(lines, 2000))
+    text = client.get_text(f"/hassio/core/logs?lines={lines}")
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
 
 def ha_get_history(
@@ -221,10 +226,12 @@ TOOLS = [
     {
         "name": "ha_get_error_log",
         "annotations": {"readOnlyHint": True},
-        "description": "Fetch the Home Assistant error log (plaintext). Useful for diagnosing integration errors and warnings.",
+        "description": "Fetch the most recent Home Assistant core log lines (plaintext, all levels). Useful for diagnosing integration errors and warnings.",
         "inputSchema": {
             "type": "object",
-            "properties": {},
+            "properties": {
+                "lines": {"type": "integer", "description": "How many recent lines to return (default 200, max 2000)"}
+            },
         },
     },
     {
@@ -325,7 +332,7 @@ class MCPServer:
             if name == "ha_get_logbook":
                 return ok(ha_get_logbook(self.client, args.get("entity_id"), int(args.get("hours", 1))))
             if name == "ha_get_error_log":
-                return ok(ha_get_error_log(self.client))
+                return ok(ha_get_error_log(self.client, int(args.get("lines", 200))))
             if name == "ha_get_history":
                 return ok(ha_get_history(
                     self.client,
