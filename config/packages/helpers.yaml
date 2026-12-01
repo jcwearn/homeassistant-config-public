@@ -10,6 +10,9 @@ input_boolean:
   kitchen_lights_manual:
     name: Kitchen Lights Manual
     icon: mdi:hand-back-right
+  garage_wall_lights_manual:
+    name: Garage Wall Lights Manual
+    icon: mdi:hand-back-right
   party_mode:
     name: Party Mode
     icon: mdi:party-popper

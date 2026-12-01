@@ -26,7 +26,7 @@
       then:
         - action: light.turn_on
           target:
-            entity_id: light.outside_garage_light
+            entity_id: light.garage_wall_lights
 
 - id: turn_off_garage_main_light
   alias: Turn Off Garage Main Light
@@ -80,7 +80,7 @@
   alias: Turn Off Outside Garage Light
   trigger:
     - trigger: state
-      entity_id: light.outside_garage_light
+      entity_id: light.garage_wall_lights
       to: "on"
       for:
         minutes: 5
@@ -90,11 +90,17 @@
       id: watchdog
   condition:
     - condition: state
-      entity_id: light.outside_garage_light
+      entity_id: light.garage_wall_lights
       state: "on"
     - condition: template
       value_template: >-
-        {{ (now() - states.light.outside_garage_light.last_changed).total_seconds() >= 300 }}
+        {{ (now() - states.light.garage_wall_lights.last_changed).total_seconds() >= 300 }}
+    - condition: state
+      entity_id: input_boolean.garage_wall_lights_manual
+      state: "off"
+    - condition: state
+      entity_id: input_boolean.party_mode
+      state: "off"
   action:
     - if:
         - condition: trigger
@@ -104,10 +110,39 @@
           data:
             name: Lights Watchdog
             message: >-
-              Turned off light.outside_garage_light (on for
-              {{ ((now() - states.light.outside_garage_light.last_changed).total_seconds() / 60)
+              Turned off light.garage_wall_lights (on for
+              {{ ((now() - states.light.garage_wall_lights.last_changed).total_seconds() / 60)
                  | round(0) }} minutes)
-            entity_id: light.outside_garage_light
+            entity_id: light.garage_wall_lights
     - action: light.turn_off
       target:
-        entity_id: light.outside_garage_light
+        entity_id: light.garage_wall_lights
+
+# Track when the outside garage wall lights were turned on deliberately (wall
+# switch, HA UI, HomeKit) rather than by an automation, so the auto-off above
+# leaves them alone. Automation-driven changes always carry a parent context.
+- id: garage_wall_lights_manual_on
+  alias: Garage Wall Lights Manual - On
+  trigger:
+    - trigger: state
+      entity_id: light.garage_wall_lights
+      from: "off"
+      to: "on"
+  condition:
+    - condition: template
+      value_template: "{{ trigger.to_state.context.parent_id is none }}"
+  action:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.garage_wall_lights_manual
+
+- id: garage_wall_lights_manual_off
+  alias: Garage Wall Lights Manual - Off
+  trigger:
+    - trigger: state
+      entity_id: light.garage_wall_lights
+      to: "off"
+  action:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.garage_wall_lights_manual
