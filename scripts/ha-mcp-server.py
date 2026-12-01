@@ -150,6 +150,7 @@ def ha_get_services(client: HAClient, domain: str | None = None) -> str:
 TOOLS = [
     {
         "name": "ha_get_state",
+        "annotations": {"readOnlyHint": True},
         "description": "Get the full state and attributes of a Home Assistant entity.",
         "inputSchema": {
             "type": "object",
@@ -161,6 +162,7 @@ TOOLS = [
     },
     {
         "name": "ha_list_states",
+        "annotations": {"readOnlyHint": True},
         "description": "List all entity states, optionally filtered by domain. Returns slim records (entity_id, state, friendly_name).",
         "inputSchema": {
             "type": "object",
@@ -171,6 +173,7 @@ TOOLS = [
     },
     {
         "name": "ha_search_entities",
+        "annotations": {"readOnlyHint": True},
         "description": "Search entities by entity_id or friendly_name (case-insensitive). Returns up to 50 matches.",
         "inputSchema": {
             "type": "object",
@@ -182,6 +185,7 @@ TOOLS = [
     },
     {
         "name": "ha_render_template",
+        "annotations": {"readOnlyHint": True},
         "description": "Render a Jinja2 template using the live Home Assistant state.",
         "inputSchema": {
             "type": "object",
@@ -193,6 +197,7 @@ TOOLS = [
     },
     {
         "name": "ha_get_services",
+        "annotations": {"readOnlyHint": True},
         "description": "List available Home Assistant services, optionally filtered by domain.",
         "inputSchema": {
             "type": "object",
@@ -203,6 +208,7 @@ TOOLS = [
     },
     {
         "name": "ha_get_logbook",
+        "annotations": {"readOnlyHint": True},
         "description": "Fetch Home Assistant logbook entries (state changes, automation triggers, service calls). Useful for debugging automations.",
         "inputSchema": {
             "type": "object",
@@ -214,6 +220,7 @@ TOOLS = [
     },
     {
         "name": "ha_get_error_log",
+        "annotations": {"readOnlyHint": True},
         "description": "Fetch the Home Assistant error log (plaintext). Useful for diagnosing integration errors and warnings.",
         "inputSchema": {
             "type": "object",
@@ -222,6 +229,7 @@ TOOLS = [
     },
     {
         "name": "ha_get_history",
+        "annotations": {"readOnlyHint": True},
         "description": "Fetch state change history for one or more entities over a time window.",
         "inputSchema": {
             "type": "object",
