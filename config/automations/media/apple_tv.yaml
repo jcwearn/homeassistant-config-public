@@ -22,12 +22,15 @@
     - condition: template
       value_template: >-
         {{ state_attr(trigger.entity_id, 'volume_level') == None }}
-    - action: homeassistant.reload_config_entry
-      target:
-        entity_id:
-          - media_player.living_room_homepod
-          - media_player.dining_room_homepod
-          - media_player.living_room
+    - repeat:
+        for_each: >-
+          {{ ['media_player.living_room_homepod',
+              'media_player.dining_room_homepod',
+              'media_player.living_room'] | map('config_entry_id') | list }}
+        sequence:
+          - action: homeassistant.reload_config_entry
+            data:
+              entry_id: "{{ repeat.item }}"
 
 - id: media_apple_tv_nightly_reload
   alias: Apple TV - Nightly Reload
@@ -35,12 +38,15 @@
     - trigger: time
       at: "04:00:00"
   action:
-    - action: homeassistant.reload_config_entry
-      target:
-        entity_id:
-          - media_player.living_room_homepod
-          - media_player.dining_room_homepod
-          - media_player.living_room
+    - repeat:
+        for_each: >-
+          {{ ['media_player.living_room_homepod',
+              'media_player.dining_room_homepod',
+              'media_player.living_room'] | map('config_entry_id') | list }}
+        sequence:
+          - action: homeassistant.reload_config_entry
+            data:
+              entry_id: "{{ repeat.item }}"
 
 - id: media_apple_tv_playing_dim_lights
   alias: Apple TV - Playing/Stopped → Adjust Lights
