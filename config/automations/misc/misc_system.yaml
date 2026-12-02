@@ -22,6 +22,20 @@
       data:
         message: "{{ states('sensor.disk_use_percent') }}% of disk used"
 
+- id: misc_system_disk_lifetime
+  alias: System - Disk Lifetime Alert
+  mode: single
+  trigger:
+    - trigger: numeric_state
+      entity_id: sensor.home_assistant_host_disk_lifetime
+      above: 80
+  action:
+    - action: notify.mobile_app_jacksons_iphone
+      data:
+        message: >-
+          {{ states('sensor.home_assistant_host_disk_lifetime') }}% of the
+          disk's rated lifetime used
+
 - id: misc_system_updates_available
   alias: System - Update Available Notification
   mode: queued
