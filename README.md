@@ -17,15 +17,15 @@ HA OS running on Home Assistant Yellow.
 | `config/automations/` | Automations, grouped by domain |
 | `config/scripts/` | Reusable scripts |
 | `config/dashboards/` | YAML-mode Lovelace dashboards |
-| `config/secrets.sops.yaml` | Secrets, encrypted with [SOPS](https://github.com/getsops/sops) + age |
 | `zigbee2mqtt/` | Zigbee2MQTT add-on config |
 | `scripts/` | Deploy and export helpers |
 | `docs/plans/` | Migration plans and progress notes |
 
 ## How it works
 
-- **Secrets** are encrypted at rest with SOPS + age and referenced as `!secret`.
-  The encrypted files are committed; the decrypted `secrets.yaml` never is.
+- **Secrets** are encrypted with [SOPS](https://github.com/getsops/sops) and a
+  post-quantum age key, and referenced as `!secret`. Only the private repo holds
+  them; this snapshot has neither the encrypted nor the decrypted files.
 - **Validation** runs on every PR: `yamllint` plus a real `homeassistant
   --script check_config` inside the official Docker image, with mock secrets
   substituted.

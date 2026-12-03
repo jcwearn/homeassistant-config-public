@@ -23,9 +23,9 @@ jobs:
 
       - name: Install SOPS
         run: |
-          SOPS_VERSION="3.10.2"
+          SOPS_VERSION="3.13.3"
           curl -fsSL "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.amd64" -o /usr/local/bin/sops
-          echo "79b0f844237bd4b0446e4dc884dbc1765fc7dedc3968f743d5949c6f2e701739  /usr/local/bin/sops" | sha256sum -c -
+          echo "e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b  /usr/local/bin/sops" | sha256sum -c -
           chmod +x /usr/local/bin/sops
           sops --version
 

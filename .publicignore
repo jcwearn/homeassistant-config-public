@@ -19,10 +19,15 @@
 .idea/
 .DS_Store
 
-# Decrypted secrets. The SOPS-encrypted *.sops.yaml counterparts are published
-# on purpose -- these patterns deliberately do not match them.
+# Secrets, decrypted or not. The SOPS-encrypted files are not published either:
+# ciphertext in a public repo can be harvested now and decrypted later if its
+# key exchange is ever broken. Excluding them stops future syncs; the files
+# already in the mirror had to be removed there by hand, because rsync --delete
+# never deletes an excluded path on the receiving side.
 secrets.yaml
 *.rendered.yaml
+*.sops.yaml
+.sops.yaml
 
 # HA runtime data. core.device_registry in particular carries MAC addresses,
 # serial numbers, and the area layout of the house.
