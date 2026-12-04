@@ -85,7 +85,6 @@ Revisit between phases or when convenient. Sorted by priority.
 |------|--------|-------|
 | Rotate AWS credentials exposed in `flows.json` | Agent notes 2026-02-24 | Node-RED export contains plaintext AWS creds; file is gitignored and was never committed, but credentials are still active |
 | Revoke HA API token from planning session | Agent notes 2026-02-24 | Profile > Security > Long-Lived Access Tokens |
-| Confirm the pre-rotation `tailscale_webhook_id` no longer resolves | Agent notes 2026-08-13 | Rotated in `9844af4`, but the old value sits in git history in plaintext. Verify in the Tailscale admin console that it is dead |
 
 ### Medium — Correctness / Reliability
 
