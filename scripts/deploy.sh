@@ -5,7 +5,10 @@ set -euo pipefail
 # Usage: ./scripts/deploy.sh [--dry-run] [--no-backup]
 #
 # Requires:
-#   - SOPS age key at ~/.age/homeassistant.key
+#   - The SOPS age key, through any source sops reads: SOPS_AGE_KEY_CMD
+#     (locally, the key comes from Bitwarden Secrets Manager), SOPS_AGE_KEY_FILE
+#     (CI) or SOPS_AGE_KEY. sops combines them, so an unrelated key file in the
+#     environment does not get in the way.
 #   - SSH access to HA (via Tailscale or LAN)
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,7 +16,6 @@ trap 'rm -f "$REPO_ROOT/config/secrets.yaml" "$REPO_ROOT/zigbee2mqtt/configurati
 HA_HOST="${HA_SSH_HOST:-homeassistant.local}"
 HA_USER="${HA_SSH_USER:-root}"
 HA_CONFIG_DIR="${HA_CONFIG_DIR:-/config}"
-SOPS_KEY="${SOPS_AGE_KEY_FILE:-$HOME/.age/homeassistant.key}"
 DRY_RUN=false
 BACKUP=true
 KEEP_BACKUPS=5
@@ -27,12 +29,12 @@ for arg in "$@"; do
 done
 
 echo "==> Decrypting secrets..."
-SOPS_AGE_KEY_FILE="$SOPS_KEY" sops decrypt \
+sops decrypt \
   "$REPO_ROOT/config/secrets.sops.yaml" > "$REPO_ROOT/config/secrets.yaml"
 
 echo "==> Rendering Z2M config..."
 _z2m_env="$(mktemp)"
-SOPS_AGE_KEY_FILE="$SOPS_KEY" sops decrypt \
+sops decrypt \
   --output-type dotenv \
   "$REPO_ROOT/zigbee2mqtt/secrets.sops.yaml" > "$_z2m_env"
 while IFS= read -r _line; do export "$_line"; done < "$_z2m_env"
