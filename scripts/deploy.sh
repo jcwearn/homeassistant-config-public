@@ -13,7 +13,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 trap 'rm -f "$REPO_ROOT/config/secrets.yaml" "$REPO_ROOT/zigbee2mqtt/configuration.rendered.yaml"' EXIT
-HA_HOST="${HA_SSH_HOST:-homeassistant.local}"
+HA_HOST="${HA_SSH_HOST:-homeassistant}"
 HA_USER="${HA_SSH_USER:-root}"
 HA_CONFIG_DIR="${HA_CONFIG_DIR:-/config}"
 DRY_RUN=false

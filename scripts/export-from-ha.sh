@@ -8,7 +8,7 @@ set -euo pipefail
 # other UI-managed config to YAML packages.
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-HA_HOST="${HA_SSH_HOST:-homeassistant.local}"
+HA_HOST="${HA_SSH_HOST:-homeassistant}"
 HA_USER="${HA_SSH_USER:-root}"
 HA_CONFIG_DIR="${HA_CONFIG_DIR:-/config}"
 EXPORT_DIR="$REPO_ROOT/.export"
