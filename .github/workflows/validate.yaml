@@ -17,46 +17,66 @@ on:
   workflow_dispatch:
 
 jobs:
-  yamllint:
-    name: YAML Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-      - uses: frenck/action-yamllint@34b4bbcaeabedcfefad6adea8c5bbc42af0e2d47  # v1
-
   check-config:
     name: Home Assistant Config Check
     runs-on: ubuntu-latest
-    needs: yamllint
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 2
+
+      # Runs on every PR so the job always reports a result; the expensive
+      # steps below are skipped when nothing they validate changed.
+      - name: Detect relevant changes
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # HEAD is the PR merge commit; its first parent is the base branch tip.
+          if git diff --name-only HEAD^1 HEAD | grep -Eq '^(config/|\.yamllint\.yaml$|\.github/workflows/validate\.yaml$|\.github/workflows/mock-secrets-config\.json$|\.github/scripts/)'; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "No validated files changed; skipping config check."
+          fi
+
+      - uses: frenck/action-yamllint@34b4bbcaeabedcfefad6adea8c5bbc42af0e2d47  # v1
+        if: steps.changes.outputs.relevant == 'true'
 
       - name: Generate mock secrets
+        if: steps.changes.outputs.relevant == 'true'
         run: python3 .github/scripts/mock-secrets.py .github/workflows/mock-secrets-config.json
 
       - name: Get cache key (week)
+        if: steps.changes.outputs.relevant == 'true'
         id: week
         run: echo "week=$(date +%Y-%W)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Home Assistant Docker image
+        if: steps.changes.outputs.relevant == 'true'
         id: docker-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: /tmp/ha-image.tar
           key: ha-dockerhub-${{ steps.week.outputs.week }}
-          restore-keys: ha-dockerhub-
 
       - name: Load cached Docker image
-        if: steps.docker-cache.outputs.cache-hit == 'true'
+        if: steps.changes.outputs.relevant == 'true' && steps.docker-cache.outputs.cache-hit == 'true'
         run: docker load < /tmp/ha-image.tar
 
       - name: Pull and save Docker image
-        if: steps.docker-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.relevant == 'true' && steps.docker-cache.outputs.cache-hit != 'true'
         run: |
           docker pull -q "homeassistant/home-assistant:stable"
           docker save "homeassistant/home-assistant:stable" > /tmp/ha-image.tar
 
       - name: Connect to Tailscale
+        if: steps.changes.outputs.relevant == 'true'
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c  # v4
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
@@ -65,24 +85,29 @@ jobs:
           hostname: gh-${{ github.event.repository.name }}-validate-${{ github.run_id }}
 
       - name: Wait for Tailscale connectivity
+        if: steps.changes.outputs.relevant == 'true'
         run: tailscale ping --until-direct=false -c 3 ${{ vars.HA_TAILSCALE_HOST }}
 
       - name: Install SSH key
+        if: steps.changes.outputs.relevant == 'true'
         uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3  # v2.8.1
         with:
           key: ${{ secrets.HA_SSH_PRIVATE_KEY }}
           known_hosts: unnecessary
 
       - name: Add HA to known_hosts
+        if: steps.changes.outputs.relevant == 'true'
         run: ssh-keyscan -H ${{ vars.HA_TAILSCALE_HOST }} >> ~/.ssh/known_hosts
 
       - name: Fetch device registry from HA
+        if: steps.changes.outputs.relevant == 'true'
         run: |
           mkdir -p config/.storage
           scp root@${{ vars.HA_TAILSCALE_HOST }}:/config/.storage/core.device_registry \
             config/.storage/core.device_registry
 
       - name: Check Home Assistant config
+        if: steps.changes.outputs.relevant == 'true'
         run: |
           output=$(docker run --rm \
             --entrypoint "" \
