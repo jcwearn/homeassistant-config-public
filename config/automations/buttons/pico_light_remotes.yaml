@@ -1,0 +1,53 @@
+- id: pico_guest_bedroom_light
+  alias: Pico Guest Bedroom Light Remote
+  trigger:
+    - trigger: event
+      event_type: lutron_caseta_button_event
+      event_data:
+        device_id: fe28db8bc3d2e7d4642f2a410f906465
+        action: press
+  action:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.event.data.button_type == 'on' }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.guest_room
+              data:
+                brightness_pct: 100
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.event.data.button_type == 'raise' }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.guest_room
+              data:
+                brightness_step_pct: 20
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.event.data.button_type == 'stop' }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.guest_room
+              data:
+                brightness_pct: 50
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.event.data.button_type == 'lower' }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.guest_room
+              data:
+                brightness_step_pct: -20
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.event.data.button_type == 'off' }}"
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.guest_room
