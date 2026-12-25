@@ -43,9 +43,11 @@
       value_template: >-
         {{ is_state('binary_sensor.basement_stairwell_motion', 'off') or
            (now() - states.binary_sensor.basement_stairwell_motion.last_changed).total_seconds() > 1 }}
-    - condition: numeric_state
-      entity_id: sensor.main_floor_stairwell_sensor_motion_02_illuminance
-      below: 40
+    # A missing lux reading counts as dark, so one dead sensor can't block the
+    # light when the other one sees motion.
+    - condition: template
+      value_template: >-
+        {{ states('sensor.main_floor_stairwell_sensor_motion_02_illuminance') | float(0) < 40 }}
   action:
     - choose:
         - conditions:

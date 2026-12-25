@@ -12,9 +12,12 @@
   action:
     - choose:
         - conditions:
-            - condition: numeric_state
-              entity_id: sensor.basement_stairwell_sensor_motion_01_illuminance
-              below: input_number.basement_lux_threshold
+            # A missing lux reading counts as dark, so one dead sensor can't
+            # block the lights when the other one sees motion.
+            - condition: template
+              value_template: >-
+                {{ states('sensor.basement_stairwell_sensor_motion_01_illuminance') | float(0)
+                   < states('input_number.basement_lux_threshold') | float(30) }}
             - condition: state
               entity_id: input_boolean.party_mode
               state: "off"

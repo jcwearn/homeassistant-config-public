@@ -74,3 +74,31 @@
         title: Door Sensor Unavailable
         message: >-
           {{ trigger.to_state.name }} has been unavailable for 6 hours
+
+- id: motion_sensor_unavailable
+  alias: Motion Sensor Unavailable
+  trigger:
+    - trigger: state
+      entity_id:
+        - binary_sensor.basement_stairwell_sensor_motion_01_occupancy
+        - binary_sensor.basement_stairwell_sensor_motion_02_occupancy
+        - binary_sensor.guest_bedroom_bathroom_sensor_motion_occupancy
+        - binary_sensor.guest_bedroom_sensor_motion_occupancy
+        - binary_sensor.laundry_room_sensor_motion_occupancy
+        - binary_sensor.main_floor_bathroom_sensor_motion_occupancy
+        - binary_sensor.main_floor_stairwell_sensor_motion_01_occupancy
+        - binary_sensor.main_floor_stairwell_sensor_motion_02_occupancy
+        - binary_sensor.master_bedroom_closet_sensor_motion_occupancy
+        - binary_sensor.master_bedroom_sensor_motion_occupancy
+        - binary_sensor.office_bathroom_sensor_motion_occupancy
+        - binary_sensor.office_sensor_motion_occupancy
+        - binary_sensor.roof_stairwell_sensor_motion_01_occupancy
+      to: unavailable
+      for:
+        hours: 6
+  action:
+    - action: notify.mobile_app_jacksons_iphone
+      data:
+        title: Motion Sensor Unavailable
+        message: >-
+          {{ trigger.to_state.name }} has been unavailable for 6 hours
