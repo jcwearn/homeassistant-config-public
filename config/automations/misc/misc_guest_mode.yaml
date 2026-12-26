@@ -15,6 +15,18 @@
       data:
         preset_mode: sleep
 
+- id: misc_guest_mode_disabled
+  alias: Guest Mode - Disabled → Clear Door Marker
+  mode: single
+  trigger:
+    - trigger: state
+      entity_id: input_boolean.guest_override
+      to: "off"
+  action:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.guest_override_from_door
+
 - id: misc_guest_mode_24h_reminder
   alias: Guest Mode - 24h Reminder
   mode: single

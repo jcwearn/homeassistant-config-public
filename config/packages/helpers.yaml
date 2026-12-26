@@ -7,6 +7,9 @@ input_boolean:
     icon: mdi:snowflake
   guest_override:
     name: Guest Override
+  guest_override_from_door:
+    name: Guest Override From Door
+    icon: mdi:door-closed
   kitchen_lights_manual:
     name: Kitchen Lights Manual
     icon: mdi:hand-back-right

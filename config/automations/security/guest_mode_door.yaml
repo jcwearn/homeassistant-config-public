@@ -29,6 +29,13 @@
             - condition: trigger
               id: door_closed
           sequence:
+            # Already on: leave the marker alone so manual guest mode stays manual
+            - condition: state
+              entity_id: input_boolean.guest_override
+              state: "off"
+            - action: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.guest_override_from_door
             - action: input_boolean.turn_on
               target:
                 entity_id: input_boolean.guest_override
@@ -36,6 +43,10 @@
             - condition: trigger
               id: door_open
           sequence:
+            # Only undo what the door enabled; manual guest mode stays on
+            - condition: state
+              entity_id: input_boolean.guest_override_from_door
+              state: "on"
             - action: input_boolean.turn_off
               target:
                 entity_id: input_boolean.guest_override
